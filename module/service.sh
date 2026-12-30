@@ -151,6 +151,19 @@ ensure_no_umount() {
   return 0
 }
 
+# DE-only persistence can attempt recovery after package registration and
+# before the module grants HOME. Periodic snapshots remain non-blocking.
+persist_ready=0
+if [ -f "$MODDIR/persist.sh" ] && grep -q '^version=HOS4_' "$MODDIR/module.prop"; then
+  persist_ready=1
+fi
+persist_boot_done=0
+start_persist_worker() {
+  if [ "$persist_ready" = 1 ]; then
+    /system/bin/sh "$MODDIR/persist.sh" worker >/dev/null 2>&1 &
+  fi
+}
+
 home_prof_done=0
 home_role_done=0
 av_done=0
@@ -165,6 +178,10 @@ while [ $i -lt 120 ]; do
         ensure_no_umount "$HOME_PKG" && home_prof_done=1
       fi
       if [ "$home_role_done" -eq 0 ]; then
+        if [ "$persist_ready" = 1 ] && [ "$persist_boot_done" -eq 0 ] && [ "$home_prof_done" -eq 1 ]; then
+          /system/bin/sh "$MODDIR/persist.sh" boot-recover >/dev/null 2>&1 || :
+          persist_boot_done=1
+        fi
         holder=$(cmd role get-role-holders --user 0 "$ROLE" 2>/dev/null)
         if [ "$holder" != "$HOME_PKG" ]; then
           cmd role add-role-holder --user 0 "$ROLE" "$HOME_PKG" >/dev/null 2>&1 || true
@@ -177,7 +194,8 @@ while [ $i -lt 120 ]; do
   if [ "$av_done" -eq 0 ] && pm path "$APPVAULT_PKG" >/dev/null 2>&1; then
     ensure_no_umount "$APPVAULT_PKG" && av_done=1
   fi
-  [ "$home_prof_done" -eq 1 ] && [ "$home_role_done" -eq 1 ] && [ "$av_done" -eq 1 ] && exit 0
+  [ "$home_prof_done" -eq 1 ] && [ "$home_role_done" -eq 1 ] && [ "$av_done" -eq 1 ] && { start_persist_worker; exit 0; }
   sleep 1
   i=$((i + 1))
 done
+start_persist_worker
