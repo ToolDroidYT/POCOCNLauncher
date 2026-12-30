@@ -21,7 +21,7 @@ class RepackTests(unittest.TestCase):
                 self.assertIn("persist.sh", archive.namelist())
                 self.assertEqual(archive.getinfo("persist.sh").external_attr >> 16, 0o755)
                 prop = archive.read("module.prop").decode()
-                self.assertIn("versionCode=801031385", prop)
+                self.assertIn("versionCode=801031386", prop)
                 self.assertIn("launcherVersionCode=801031383", prop)
                 self.assertNotIn("updateJson=", prop)
 

@@ -50,8 +50,8 @@ PRESETS = {
         "default_source": "/home/ediskrad/Документы/Программирование/HOSF7/userspace/modules/hosf7-mi-launcher-v1.3-7.50.06.2593.zip",
     },
     "hos4": {
-        "version": "HOS4_8.01.03.1383-r2-persist1",
-        "version_code": "801031385",
+        "version": "HOS4_8.01.03.1383-r2-persist2",
+        "version_code": "801031386",
         "update_json": f"{REPO_RAW_BASE}/update.json",
         "description": (
             "Universal Magisk/KernelSU/APatch module replacing POCO Launcher with "
