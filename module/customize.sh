@@ -780,7 +780,7 @@ if [ -f "$APPVAULT_APK" ]; then
   ui_print "$(msg cn_av)"
 fi
 
-chmod 0755 "$MODPATH/service.sh" "$MODPATH/action.sh" 2>/dev/null || true
+chmod 0755 "$MODPATH/service.sh" "$MODPATH/action.sh" "$MODPATH/persist.sh" 2>/dev/null || true
 
 for libdir in "$MODPATH/system/system_ext/lib64" "$MODPATH/system/product/lib64" "$MODPATH/system/lib64"; do
   if [ -d "$libdir" ]; then

@@ -190,10 +190,25 @@
   </div>
 
   <div class="card">
+    <div class="section-head">
+      <div class="section-title">Launcher data persistence (experimental)</div>
+      <button class="btn-refresh" type="button" data-persist="status">Refresh</button>
+    </div>
+    <p class="check-desc">HyperOS 4 only. Back up before disabling or uninstalling the module. Restore requires the same launcher version and restarts the launcher.</p>
+    <pre id="persistStatus" class="check-desc" style="white-space:pre-wrap; margin:12px 0" aria-live="polite">Checking…</pre>
     <div class="links">
-      <a class="link-btn" href="https://github.com/3114asi/POCOCNLauncher" target="_blank">⭐ GitHub</a>
+      <button class="link-btn" type="button" data-persist="enable">Enable</button>
+      <button class="link-btn" type="button" data-persist="disable">Disable</button>
+      <button class="link-btn" type="button" data-persist="backup">Backup now</button>
+      <button class="link-btn" type="button" data-persist="restore">Restore latest</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="links">
+      <a class="link-btn" href="https://github.com/ToolDroidYT/POCOCNLauncher" target="_blank">⭐ GitHub</a>
       <a class="link-btn" href="https://github.com/3114asi/POCOCNLauncher/blob/main/DONATE.md" target="_blank">💖 DONATE.md</a>
-      <a class="link-btn" href="https://github.com/3114asi/POCOCNLauncher/releases" target="_blank">📦 Releases</a>
+      <a class="link-btn" href="https://github.com/ToolDroidYT/POCOCNLauncher/releases" target="_blank">📦 Releases</a>
     </div>
   </div>
 </div>
@@ -726,8 +741,32 @@ function render() {
 document.getElementById("btnRefresh").onclick = () => runDiagnostics();
 sel.onchange = () => { curLang = sel.value; render(); };
 
+const persistButtons = Array.from(document.querySelectorAll("[data-persist]"));
+const persistStatus = document.getElementById("persistStatus");
+let persistBusy = false;
+async function persistence(cmd) {
+  if (persistBusy || !["status", "enable", "disable", "backup", "restore"].includes(cmd)) return;
+  if (cmd === "restore" && !confirm("Replace the selected launcher data with the latest snapshot? A recovery copy is made first.")) return;
+  if (cmd === "backup" && !confirm("Create a new snapshot? The CN launcher will briefly restart.")) return;
+  if (cmd === "enable" && !confirm("Enable periodic snapshots and automatic recovery after detected reinstall? Initial backup may restart the launcher.")) return;
+  persistBusy = true;
+  persistButtons.forEach(b => b.disabled = true);
+  persistStatus.textContent = "Working…";
+  const path = "/system/bin/sh /data/adb/modules/poco_cn_launcher/persist.sh ";
+  try {
+    const res = await ksuExec(path + cmd);
+    const status = cmd === "status" ? res : await ksuExec(path + "status");
+    persistStatus.textContent = (cmd !== "status" ? (res.errno === 0 ? "" : "Operation failed. ") + (res.stdout || res.stderr) + "\n" : "") +
+      (status.stdout || status.stderr || "Status unavailable.");
+  } finally {
+    persistBusy = false;
+    persistButtons.forEach(b => b.disabled = false);
+  }
+}
+persistButtons.forEach(b => b.addEventListener("click", () => persistence(b.dataset.persist)));
 render();
 runDiagnostics();
+persistence("status");
 </script>
 </body>
 </html>

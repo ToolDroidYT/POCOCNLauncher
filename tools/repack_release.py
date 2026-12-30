@@ -3,7 +3,7 @@
 
 Replaces module scripts (customize.sh, service.sh, system.prop, module.prop)
 with the universal multilingual Magisk/KernelSU/APatch template and sets the
-branch-specific updateJson URL (HOS4 -> update.json, HOS3 -> update-hos3.json).
+module metadata. OTA is disabled while the persistence fork is experimental.
 """
 
 import argparse
@@ -23,6 +23,7 @@ OVERRIDES = {
     "META-INF/com/google/android/updater-script",
     "customize.sh",
     "service.sh",
+    "persist.sh",
     "action.sh",
     "system.prop",
     "module.prop",
@@ -49,13 +50,13 @@ PRESETS = {
         "default_source": "/home/ediskrad/Документы/Программирование/HOSF7/userspace/modules/hosf7-mi-launcher-v1.3-7.50.06.2593.zip",
     },
     "hos4": {
-        "version": "HOS4_8.01.03.1383-r2",
-        "version_code": "801031384",
+        "version": "HOS4_8.01.03.1383-r2-persist1",
+        "version_code": "801031385",
         "update_json": f"{REPO_RAW_BASE}/update.json",
         "description": (
             "Universal Magisk/KernelSU/APatch module replacing POCO Launcher with "
             "official HyperOS 4 CN Mi Launcher (com.miui.home 8.01.03.1383, uses system Rust/Flutter runtime), "
-            "CN icons/theme, Recents/gestures & privapp permissions. Disable/remove to restore POCO Launcher."
+            "CN icons/theme, Recents/gestures & privapp permissions. Optional experimental layout persistence. Disable/remove to restore POCO Launcher."
         ),
         "default_source": "/home/ediskrad/Документы/Программирование/HOSF7/userspace/modules/hosf7-mi-launcher-v1.5-8.01.03.1029.zip",
     },
@@ -94,6 +95,8 @@ def build_module_prop(
         .replace("@MODULE_DESCRIPTION@", preset["description"])
         .replace("@UPDATE_JSON@", preset["update_json"])
     )
+    # Development fork: never auto-update into an upstream release without persistence.
+    rendered = "\n".join(line for line in rendered.splitlines() if not line.startswith("updateJson="))
     out = rendered.rstrip("\n") + "\n" + "\n".join(extra_lines) + "\n"
     return out.encode("utf-8")
 
@@ -109,10 +112,22 @@ def repack(
     out_zip.parent.mkdir(parents=True, exist_ok=True)
     apk_rel = "system/product/priv-app/HyperOSLauncher/HyperOSLauncher.apk"
 
+    # Validate before creating the output, so a rejected base never leaves a flashable-looking ZIP.
+    with zipfile.ZipFile(source_zip, "r") as zin:
+        orig_prop = zin.read("module.prop").decode("utf-8", errors="replace")
+        if branch == "hos4" and not apk_override:
+            if zin.getinfo(apk_rel).file_size < 10_000_000:
+                raise ValueError("Source launcher APK is too small; supply the complete upstream release ZIP.")
+            expected_code = "801031383"
+            if f"launcherVersionCode={expected_code}" not in orig_prop.splitlines():
+                raise ValueError(f"Expected HOS4 launcherVersionCode={expected_code} in the base ZIP.")
+
+
     with zipfile.ZipFile(source_zip, "r") as zin, zipfile.ZipFile(
         out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6
     ) as zout:
         orig_prop = zin.read("module.prop").decode("utf-8", errors="replace")
+
 
         for item in zin.infolist():
             if item.filename in OVERRIDES or item.filename in EXCLUDE_PATHS or item.is_dir():

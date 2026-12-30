@@ -21,6 +21,10 @@
 
 ---
 
+## Experimental persistence fork
+
+This fork adds optional local launcher-data snapshots and same-version recovery for HyperOS 4. See [build, usage and hardware validation](docs/PERSISTENCE.md). Automatic release publishing and installed-module OTA are disabled for this development branch; the upstream feature descriptions below refer to the original project.
+
 ## ✨ Why Do You Need POCOCNLauncher?
 
 If you use a **POCO** smartphone (POCO F9 / F9 Pro / F9 Ultra, F8 / F8 Pro / F8 Ultra, F7, F6, X8 / X8 Pro, X7, M8-series, etc.) on Global, EEA, or RU HyperOS ROMs, you know that **POCO Launcher** (`com.mi.android.globallauncher`) is heavily limited compared to Xiaomi's flagship **HyperOS System Launcher** (`com.miui.home`):

@@ -70,6 +70,13 @@ if [ -d /data/adb/modules/poco_cn_launcher/system/product/media/theme ]; then
   fi
   echo ""
 fi
+if [ -f "${0%/*}/persist.sh" ]; then
+  echo "=== Launcher data persistence (experimental) ==="
+  /system/bin/sh "${0%/*}/persist.sh" status
+  echo ""
+  echo "Use WebUI or persist.sh to back up before disabling/removing."
+  echo ""
+fi
 echo "Thank you for using POCOCNLauncher!"
 echo "If smooth HyperOS animations make your phone"
 echo "feel like a true flagship, consider supporting"

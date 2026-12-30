@@ -151,6 +151,12 @@ ensure_no_umount() {
   return 0
 }
 
+# The worker is separate from HOME role assignment: encrypted storage may be
+# locked for an arbitrary duration. It exits when the module is disabled/removed.
+if [ -f "$MODDIR/persist.sh" ] && grep -q '^version=HOS4_' "$MODDIR/module.prop"; then
+  /system/bin/sh "$MODDIR/persist.sh" worker >/dev/null 2>&1 &
+fi
+
 home_prof_done=0
 home_role_done=0
 av_done=0

@@ -161,6 +161,8 @@ def main() -> None:
     parser.add_argument("--force", action="store_true", help="Rebuild even if versionCode is not newer")
     parser.add_argument("--publish", action="store_true", help="Commit, push to GitHub, and create GitHub Release")
     args = parser.parse_args()
+    if args.publish:
+        parser.error("Automatic publishing disabled in the experimental persistence fork.")
 
     uj = json.loads(UPDATE_JSON.read_text(encoding="utf-8"))
     cur_code = int(uj["versionCode"])
