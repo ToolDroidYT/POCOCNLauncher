@@ -119,7 +119,19 @@ stop_home() {
   am force-stop --user 0 "$PKG" >/dev/null 2>&1 || return 1
   sleep 1
   ps -A -o NAME >/dev/null 2>&1 || return 1
-  if running; then fail "Launcher restarted; no live data changed."; return 1; fi
+  if running; then
+    [ "${1:-}" = allow-live ] && return 1
+    fail "Launcher restarted; no live data changed."
+    return 1
+  fi
+}
+manual_snapshot() {
+  if stop_home allow-live; then
+    snapshot manual
+  else
+    report "Launcher remained active; trying a consistency-checked live snapshot."
+    snapshot manual
+  fi
 }
 # Publish only after verified copies exist; the previous pointer survives failure.
 snapshot() {
@@ -288,10 +300,10 @@ case "$1" in
     if latest; then
       [ "$(cat "$DE/active_identity" 2>/dev/null)" = "$ID" ] || { fail "Existing snapshot belongs to a different registration. Restore or back up manually first."; exit 1; }
     else
-      stop_home && snapshot manual || exit 1
+      manual_snapshot || exit 1
     fi
     touch "$ENABLED" && report "Automatic snapshots enabled.";;
-  backup) stop_home && snapshot manual;;
+  backup) manual_snapshot;;
   restore)
     if [ -n "${2:-}" ]; then slot=$2; else latest || exit 1; slot=$SLOT; fi
     restore_slot "$slot";;
