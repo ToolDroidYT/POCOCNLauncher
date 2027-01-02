@@ -32,7 +32,7 @@ prepare() {
   private_dir "$DE_BASE" && private_dir "$DE" || { fail "Cannot create private DE storage."; return 1; }
 }
 package_info() {
-  active && grep -q '^version=HOS4_' "$MODDIR/module.prop" || return 1
+  active || return 1
   pm path --user 0 "$PKG" 2>/dev/null | grep -Eq '^package:(/system)?/product/priv-app/HyperOSLauncher/HyperOSLauncher\.apk$' || {
     fail "Expected mounted CN launcher not registered."; return 1;
   }
@@ -248,7 +248,7 @@ auto() {
   snapshot auto
 }
 status() {
-  if ! grep -q '^version=HOS4_' "$MODDIR/module.prop" 2>/dev/null; then echo "Persistence is only supported on HyperOS 4."; return 0; fi
+  if ! active; then echo "POCOCNLauncher module is not active."; return 0; fi
   if [ -f "$ENABLED" ]; then echo "Automatic snapshots: enabled"; else echo "Automatic snapshots: disabled"; fi
   if de_ready && latest; then
     echo "Latest: $SLOT"

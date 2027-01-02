@@ -1,6 +1,6 @@
 # Launcher persistence (experimental)
 
-This fork adds an opt-in snapshot and restore service for **HyperOS 4, owner user 0**. It targets the CN launcher mounted at `/product/priv-app/HyperOSLauncher/HyperOSLauncher.apk`; it never copies or modifies stock POCO launcher data.
+This fork adds an opt-in snapshot and restore service for owner user 0. It targets the CN launcher mounted at `/product/priv-app/HyperOSLauncher/HyperOSLauncher.apk`; it never copies or modifies stock POCO launcher data. The storage paths were developed and observed on HyperOS 4. Other launcher versions are no longer blocked by a version check, but have not been hardware-validated.
 
 ## Build
 

@@ -154,7 +154,7 @@ ensure_no_umount() {
 # DE-only persistence can attempt recovery after package registration and
 # before the module grants HOME. Periodic snapshots remain non-blocking.
 persist_ready=0
-if [ -f "$MODDIR/persist.sh" ] && grep -q '^version=HOS4_' "$MODDIR/module.prop"; then
+if [ -f "$MODDIR/persist.sh" ]; then
   persist_ready=1
 fi
 persist_boot_done=0
